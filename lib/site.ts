@@ -35,15 +35,17 @@ export function displayPhone() {
 
 export const TEL = `tel:+${WHATSAPP_NUMBER}`;
 
-export const GREETING = waUrl(
-  "Hello, I would like to enquire about your collection at Shree Shayam Collection, Jind.",
-);
+export const GREETING_TEXT =
+  "Hello, I would like to enquire about your collection at Shree Shayam Collection, Jind.";
+
+export const GREETING = waUrl(GREETING_TEXT);
 
 export type CartItem = {
   id: string;
   name: string;
   cat: string;
   img: string;
+  imageSrc?: string;
   size: string;
   colour: string;
   qty: number;

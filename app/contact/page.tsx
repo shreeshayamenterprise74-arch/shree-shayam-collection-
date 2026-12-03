@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { GREETING, MAPS_DIR, MAPS_EMBED, STORE, TEL, displayPhone } from "@/lib/site";
+import { WhatsAppLink } from "@/components/whatsapp-link";
+import { GREETING, GREETING_TEXT, MAPS_DIR, MAPS_EMBED, STORE, TEL, displayPhone } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: { absolute: "Contact Us | Shree Shayam Collection, Jind" },
@@ -36,16 +37,16 @@ export default function ContactPage() {
               <li>
                 <span>WhatsApp</span>
                 <strong>
-                  <a href={GREETING} target="_blank" rel="noopener">
+                  <WhatsAppLink href={GREETING} message={GREETING_TEXT}>
                     {displayPhone()}
-                  </a>
+                  </WhatsAppLink>
                 </strong>
               </li>
             </ul>
             <div className="hero-actions">
-              <a className="btn btn-solid" href={GREETING} target="_blank" rel="noopener">
+              <WhatsAppLink className="btn btn-solid" href={GREETING} message={GREETING_TEXT}>
                 Enquire on WhatsApp
-              </a>
+              </WhatsAppLink>
               <a className="btn btn-line" href={TEL}>
                 Call
               </a>

@@ -1,9 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import type { Product } from "@/lib/catalog";
-import { enquireText, waUrl } from "@/lib/site";
 import { useCart } from "@/components/cart-provider";
+import { priceLabel } from "@/lib/format";
+import { enquireText, waUrl } from "@/lib/site";
+import { recordInquiry } from "@/lib/track";
+import type { Product } from "@/lib/types";
 
 export function ProductDetail({ product }: { product: Product }) {
   const { add } = useCart();
@@ -18,9 +20,21 @@ export function ProductDetail({ product }: { product: Product }) {
     return { size: size || "To confirm", qty: n, colour: colour.trim() };
   }
 
-  function enquire() {
+  async function enquire() {
     const f = fields();
-    window.open(waUrl(enquireText(product, f.size, f.qty, f.colour)), "_blank", "noopener");
+    const text = enquireText(product, f.size, f.qty, f.colour);
+    await recordInquiry({
+      kind: "product",
+      message: text,
+      productId: product.dbId,
+      productSlug: product.id,
+      productName: product.name,
+      categoryName: product.cat,
+      size: f.size,
+      colour: f.colour,
+      qty: f.qty,
+    });
+    window.open(waUrl(text), "_blank", "noopener");
   }
 
   function addToCart() {
@@ -30,6 +44,7 @@ export function ProductDetail({ product }: { product: Product }) {
       name: product.name,
       cat: product.cat,
       img: product.img,
+      imageSrc: product.gallery[0] || product.imageUrl || "",
       size: f.size,
       colour: f.colour,
       qty: f.qty,
@@ -38,6 +53,7 @@ export function ProductDetail({ product }: { product: Product }) {
 
   return (
     <>
+      <p className="price-line">{priceLabel(product.price)}</p>
       <div className="field" id="pdp-size-wrap">
         <p className="field-label" id="pdp-size-label">
           Size
@@ -80,7 +96,7 @@ export function ProductDetail({ product }: { product: Product }) {
         />
       </label>
       <div className="pdp-actions">
-        <button type="button" className="btn btn-solid" onClick={enquire}>
+        <button type="button" className="btn btn-solid" data-track="whatsapp" onClick={enquire}>
           Enquire on WhatsApp
         </button>
         <button type="button" className="btn btn-line" onClick={addToCart}>

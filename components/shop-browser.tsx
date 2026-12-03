@@ -1,54 +1,56 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { ProductCard } from "@/components/product-card";
-import { CATS, PRODUCTS, categoryByQuery } from "@/lib/catalog";
+import { categoryByQuery } from "@/lib/shop-shared";
+import type { Category, Product } from "@/lib/types";
 
-export function ShopBrowser() {
+export function ShopBrowser({ categories, products }: { categories: Category[]; products: Product[] }) {
   const params = useSearchParams();
-  const router = useRouter();
   const [query, setQuery] = useState("");
+  const fromUrl = categoryByQuery(categories, params.get("category"))?.name ?? "All";
+  const [filter, setFilter] = useState(fromUrl);
 
-  const filter = categoryByQuery(params.get("category"))?.name ?? "All";
+  useEffect(() => {
+    setFilter(fromUrl);
+  }, [fromUrl]);
 
   const visible = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return PRODUCTS.filter((p) => {
-      const okCat = filter === "All" || p.cat === filter;
-      const okQ = !q || `${p.name} ${p.cat}`.toLowerCase().includes(q);
+    return products.filter((product) => {
+      const okCat = filter === "All" || product.cat === filter;
+      const okQ = !q || `${product.name} ${product.cat}`.toLowerCase().includes(q);
       return okCat && okQ;
     });
-  }, [filter, query]);
+  }, [filter, products, query]);
 
-  function setFilter(name: string) {
-    const cat = CATS.find((c) => c.name === name);
-    router.replace(cat ? `/shop?category=${encodeURIComponent(cat.slug)}` : "/shop", { scroll: false });
+  function choose(name: string) {
+    setFilter(name);
+    const category = categories.find((item) => item.name === name);
+    const url = category ? `/shop?category=${encodeURIComponent(category.id)}` : "/shop";
+    window.history.replaceState(null, "", url);
   }
 
   const countText = visible.length
-    ? `${visible.length} piece${visible.length === 1 ? "" : "s"} · prices on request`
+    ? `${visible.length} piece${visible.length === 1 ? "" : "s"}`
     : "No pieces match that search. Try another word, or browse All.";
 
   return (
     <section className="section shop" aria-label="Product list">
       <div className="shop-tools reveal">
         <div className="filters" id="filters" role="tablist" aria-label="Filter by category">
-          <button
-            type="button"
-            className={`filter-chip${filter === "All" ? " is-on" : ""}`}
-            onClick={() => setFilter("All")}
-          >
+          <button type="button" className={`filter-chip${filter === "All" ? " is-on" : ""}`} onClick={() => choose("All")}>
             All
           </button>
-          {CATS.map((c) => (
+          {categories.map((category) => (
             <button
-              key={c.id}
+              key={category.id}
               type="button"
-              className={`filter-chip${filter === c.name ? " is-on" : ""}`}
-              onClick={() => setFilter(c.name)}
+              className={`filter-chip${filter === category.name ? " is-on" : ""}`}
+              onClick={() => choose(category.name)}
             >
-              {c.name}
+              {category.name}
             </button>
           ))}
         </div>
@@ -60,7 +62,7 @@ export function ShopBrowser() {
             placeholder="Search suits, sarees, shoes…"
             autoComplete="off"
             value={query}
-            onChange={(e) => setQuery(e.target.value)}
+            onChange={(event) => setQuery(event.target.value)}
           />
         </label>
       </div>
@@ -68,8 +70,8 @@ export function ShopBrowser() {
         {countText}
       </p>
       <div className="product-grid" id="product-grid">
-        {visible.map((p) => (
-          <ProductCard key={p.id} product={p} />
+        {visible.map((product) => (
+          <ProductCard key={product.id} product={product} />
         ))}
       </div>
     </section>

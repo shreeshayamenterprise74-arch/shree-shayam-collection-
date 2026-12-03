@@ -15,10 +15,10 @@ export const metadata: Metadata = {
     "Ladies suits, sarees, lehengas, kids wear, men’s wear, footwear and bangles at Shree Shayam Collection Enterprises, near Eklavya Stadium on Safidon Bypass Road, Jind. Open daily 9 AM–8 PM. Enquire or order on WhatsApp.",
   icons: {
     icon: [
-      { url: "/img/favicon-32.png", sizes: "32x32", type: "image/png" },
-      { url: "/img/favicon-64.png", sizes: "64x64", type: "image/png" },
+      { url: "/img/favicon-32.png?v=2", sizes: "32x32", type: "image/png" },
+      { url: "/img/favicon-64.png?v=2", sizes: "64x64", type: "image/png" },
     ],
-    apple: "/img/mark-256.png",
+    apple: "/img/mark-256.png?v=2",
   },
   openGraph: {
     type: "website",
@@ -27,7 +27,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#6B1028",
+  themeColor: "#48C9B0",
   width: "device-width",
   initialScale: 1,
 };

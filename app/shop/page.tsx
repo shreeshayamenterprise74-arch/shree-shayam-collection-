@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { ShopBrowser } from "@/components/shop-browser";
+import { getCatalog } from "@/lib/shop";
+
+export const revalidate = 60;
 
 export const metadata: Metadata = {
   title: { absolute: "Shop | Shree Shayam Collection, Jind" },
@@ -9,7 +12,8 @@ export const metadata: Metadata = {
   alternates: { canonical: "/shop" },
 };
 
-export default function ShopPage() {
+export default async function ShopPage() {
+  const { categories, products } = await getCatalog();
   return (
     <>
       <section className="section page-intro" aria-labelledby="shop-title">
@@ -20,7 +24,7 @@ export default function ShopPage() {
         </p>
       </section>
       <Suspense fallback={<p className="section shop-count">Loading the shop…</p>}>
-        <ShopBrowser />
+        <ShopBrowser categories={categories} products={products} />
       </Suspense>
     </>
   );

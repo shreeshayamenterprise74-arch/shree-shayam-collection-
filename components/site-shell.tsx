@@ -4,7 +4,9 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { useCart } from "@/components/cart-provider";
-import { GREETING, STORE, orderMessage, waUrl } from "@/lib/site";
+import { VisitTracker } from "@/components/visit-tracker";
+import { GREETING, GREETING_TEXT, STORE, orderMessage, waUrl } from "@/lib/site";
+import { recordInquiry } from "@/lib/track";
 
 const NAV = [
   { key: "home", href: "/", label: "Home" },
@@ -105,7 +107,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
     };
   }, [pathname]);
 
-  function submitOrder(e: FormEvent<HTMLFormElement>) {
+  async function submitOrder(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const data = new FormData(e.currentTarget);
     const name = String(data.get("name") || "").trim();
@@ -130,8 +132,25 @@ export function SiteShell({ children }: { children: ReactNode }) {
       city: String(data.get("city") || "").trim(),
       note: String(data.get("note") || "").trim(),
     });
+    await recordInquiry({
+      kind: "cart",
+      message: text,
+      customerName: name,
+      customerPhone: phone,
+      note: String(data.get("note") || "").trim(),
+      items: cart.items.map((item) => ({
+        name: item.name,
+        category: item.cat,
+        size: item.size,
+        colour: item.colour,
+        qty: item.qty,
+        slug: item.id,
+      })),
+    });
     window.open(waUrl(text), "_blank", "noopener");
   }
+
+  if (pathname.startsWith("/admin")) return children;
 
   return (
     <>
@@ -141,7 +160,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
 
       <header id="site-header">
         <Link className="brand" href="/">
-          <img className="brand-mark" src="/img/mark-256.png" width={44} height={44} alt="" />
+          <img className="brand-mark" src="/img/mark-256.png?v=2" width={44} height={44} alt="" />
           <span className="brand-text">
             <span className="brand-name">{STORE.shortName}</span>
             <span className="brand-sub">Collection · Jind</span>
@@ -155,7 +174,16 @@ export function SiteShell({ children }: { children: ReactNode }) {
           ))}
         </nav>
         <div className="header-actions">
-          <a className="btn btn-wa header-wa" href={GREETING} target="_blank" rel="noopener">
+          <a
+            className="btn btn-wa header-wa"
+            href={GREETING}
+            target="_blank"
+            rel="noopener"
+            data-track="whatsapp"
+            onClick={() => {
+              void recordInquiry({ kind: "general", message: GREETING_TEXT });
+            }}
+          >
             WhatsApp
           </a>
           <button
@@ -233,16 +261,26 @@ export function SiteShell({ children }: { children: ReactNode }) {
             </Link>
           ))}
         </nav>
-        <a className="btn btn-solid" href={GREETING} target="_blank" rel="noopener">
+        <a
+          className="btn btn-solid"
+          href={GREETING}
+          target="_blank"
+          rel="noopener"
+          data-track="whatsapp"
+          onClick={() => {
+            void recordInquiry({ kind: "general", message: GREETING_TEXT });
+          }}
+        >
           Enquire on WhatsApp
         </a>
       </div>
 
+      <VisitTracker />
       <main id="main">{children}</main>
 
       <footer className="site-footer">
         <Link className="brand footer-brand" href="/">
-          <img className="brand-mark" src="/img/mark-256.png" width={40} height={40} alt="" />
+          <img className="brand-mark" src="/img/mark-256.png?v=2" width={40} height={40} alt="" />
           <span className="brand-text">
             <span className="brand-name">{STORE.shortName}</span>
             <span className="brand-sub">Collection · Jind</span>
@@ -293,7 +331,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
               cart.items.map((it, i) => (
                 <article className="cart-item" key={`${it.id}-${it.size}-${it.colour}-${i}`}>
                   <Link href={`/product/${it.id}`}>
-                    <img src={`/img/${it.img || "suits"}-400.webp`} alt="" />
+                    <img src={it.imageSrc || `/img/${it.img || "suits"}-400.webp`} alt="" />
                   </Link>
                   <div>
                     <h3>
@@ -369,7 +407,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
             <p className="form-error" id="co-error" hidden={!error}>
               {error}
             </p>
-            <button type="submit" className="btn btn-solid btn-block" id="co-send">
+            <button type="submit" className="btn btn-solid btn-block" id="co-send" data-track="whatsapp">
               Send order on WhatsApp
             </button>
           </form>

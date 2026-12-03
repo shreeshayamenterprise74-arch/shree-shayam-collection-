@@ -1,11 +1,17 @@
 import Link from "next/link";
 import { HeroBanner } from "@/components/hero-banner";
-import { Picture } from "@/components/picture";
+import { ProductImage } from "@/components/product-image";
 import { ProductCard } from "@/components/product-card";
-import { CATS, FEATURED } from "@/lib/catalog";
+import { getCatalog } from "@/lib/shop";
 import { MAPS_DIR, STORE } from "@/lib/site";
 
-export default function HomePage() {
+export const revalidate = 60;
+
+export default async function HomePage() {
+  const { categories, products } = await getCatalog();
+  const featured = products.filter((product) => product.featured);
+  const pieces = (featured.length ? featured : products).slice(0, 6);
+
   return (
     <>
       <section id="home" className="hero" aria-label="Featured collections">
@@ -22,10 +28,28 @@ export default function HomePage() {
           </p>
         </div>
         <div className="cat-grid" id="cat-grid">
-          {CATS.map((c) => (
-            <Link key={c.id} className="cat-tile reveal" href={`/shop?category=${c.slug}`}>
-              <Picture name={c.img} alt={`${c.name} — category illustration.`} sizes="(max-width:719px) 50vw, 22vw" />
-              <span className="cat-name">{c.name}</span>
+          {categories.map((category) => (
+            <Link key={category.id} className="cat-tile reveal" href={`/shop?category=${category.id}`}>
+              <ProductImage
+                product={{
+                  id: category.id,
+                  dbId: category.dbId,
+                  name: category.name,
+                  cat: category.name,
+                  catSlug: category.id,
+                  img: category.img,
+                  imageUrl: category.imageUrl,
+                  gallery: category.imageUrl ? [category.imageUrl] : [],
+                  sizes: [],
+                  blurb: category.blurb,
+                  price: null,
+                  featured: false,
+                  active: true,
+                }}
+                alt={`${category.name}.`}
+                sizes="(max-width:719px) 50vw, 22vw"
+              />
+              <span className="cat-name">{category.name}</span>
             </Link>
           ))}
         </div>
@@ -45,8 +69,8 @@ export default function HomePage() {
           </Link>
         </div>
         <div className="product-grid">
-          {FEATURED.map((p) => (
-            <ProductCard key={p.id} product={p} />
+          {pieces.map((product) => (
+            <ProductCard key={product.id} product={product} />
           ))}
         </div>
       </section>

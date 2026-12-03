@@ -63,6 +63,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
               name: entry.name,
               cat: entry.cat,
               img: entry.img,
+              imageSrc: entry.imageSrc,
               size: entry.size,
               colour,
               qty,

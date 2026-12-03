@@ -46,17 +46,24 @@ export function HeroBanner() {
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
     >
-      {SLIDES.map((item, i) => (
-        <img
-          key={item.src}
-          className={i === index ? "is-active" : undefined}
-          src={item.src}
-          width={1280}
-          height={720}
-          alt={i === index ? item.alt : ""}
-          aria-hidden={i !== index}
-        />
-      ))}
+      {SLIDES.map((item, i) => {
+        const nearby = i === index || i === (index + 1) % SLIDES.length;
+        if (!nearby) return null;
+        return (
+          <img
+            key={item.src}
+            className={i === index ? "is-active" : undefined}
+            src={item.src}
+            width={1280}
+            height={720}
+            alt={i === index ? item.alt : ""}
+            aria-hidden={i !== index}
+            loading={i === index ? "eager" : "lazy"}
+            fetchPriority={i === index ? "high" : "low"}
+            decoding="async"
+          />
+        );
+      })}
       <Link href={slide.href} className="hero-shop">
         Shop Now
         <span aria-hidden="true"> →</span>
