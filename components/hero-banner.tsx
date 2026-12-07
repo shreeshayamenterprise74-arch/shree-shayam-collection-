@@ -5,22 +5,22 @@ import { useEffect, useState } from "react";
 
 const SLIDES = [
   {
-    src: "/img/hero-women.jpg",
+    src: "/img/hero-suits.jpg",
     href: "/shop?category=ladies-suits",
-    label: "Women's wear",
-    alt: "Women's ethnic wear laid out: a maroon suit, saree and dupatta.",
+    label: "Linen suits",
+    alt: "Linen suit sets from the shop, in mustard, green and black print.",
   },
   {
-    src: "/img/hero-kids.jpg",
-    href: "/shop?category=kids-wear",
-    label: "Kids wear",
-    alt: "Kids ethnic clothes laid out: a small kurta and a floral frock.",
+    src: "/img/hero-sarees.jpg",
+    href: "/shop?category=sarees",
+    label: "Chanderi silk",
+    alt: "Chanderi silk pieces from the shop, draped with a matching blouse piece.",
   },
   {
-    src: "/img/hero-bangles.jpg",
-    href: "/shop?category=bangles",
-    label: "Bangles and accessories",
-    alt: "Bangles, jhumka earrings and a gold necklace.",
+    src: "/img/hero-mens.jpg",
+    href: "/shop?category=mens-wear",
+    label: "Men's wear",
+    alt: "Men's sweatshirts and a tracksuit from the shop.",
   },
 ];
 

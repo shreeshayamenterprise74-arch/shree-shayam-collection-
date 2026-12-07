@@ -2,9 +2,16 @@ import { unstable_cache } from "next/cache";
 import { cache } from "react";
 import { CATS, FEATURED, PRODUCTS } from "@/lib/catalog";
 import { money } from "@/lib/format";
+import photoProducts from "@/lib/photo-products.json";
 import { isMissingSchema } from "@/lib/supabase/errors";
 import { createPublicClient } from "@/lib/supabase/public";
 import type { Category, Product } from "@/lib/types";
+
+const PHOTO_CATEGORY_IMAGES: Record<string, string> = {
+  "ladies-suits": "linen-suit-001",
+  sarees: "chanderi-silk-001",
+  "mens-wear": "mens-sweatshirt-001",
+};
 
 
 type CategoryRow = {
@@ -133,6 +140,35 @@ async function load(): Promise<{ categories: Category[]; products: Product[] }> 
 
 const loadCached = unstable_cache(load, ["shop-catalog"], { revalidate: 60, tags: ["catalog"] });
 
+function withShopPhotos(categories: Category[], products: Product[]) {
+  const names = new Map(categories.map((category) => [category.id, category.name]));
+  const have = new Set(products.map((product) => product.id));
+  const extras: Product[] = photoProducts
+    .filter((photo) => names.has(photo.cat) && !have.has(photo.id))
+    .map((photo) => ({
+      id: photo.id,
+      dbId: null,
+      name: photo.name,
+      cat: names.get(photo.cat) ?? "",
+      catSlug: photo.cat,
+      img: photo.key,
+      imageUrl: null,
+      gallery: [],
+      sizes: photo.sizes,
+      blurb: photo.blurb,
+      price: null,
+      featured: photo.featured,
+      active: true,
+    }));
+  return {
+    categories: categories.map((category) => {
+      const img = PHOTO_CATEGORY_IMAGES[category.id];
+      return img ? { ...category, img, imageUrl: null } : category;
+    }),
+    products: [...extras, ...products],
+  };
+}
+
 export const getCatalog = cache(async function getCatalog() {
   let all: { categories: Category[]; products: Product[] };
   try {
@@ -144,5 +180,5 @@ export const getCatalog = cache(async function getCatalog() {
   const categories = all.categories.filter((category) => category.active);
   const slugs = new Set(categories.map((category) => category.id));
   const products = all.products.filter((product) => product.active && slugs.has(product.catSlug));
-  return { categories, products };
+  return withShopPhotos(categories, products.filter((product) => slugs.has(product.catSlug)));
 });
