@@ -30,12 +30,12 @@ export default async function CategoriesPage() {
           <tbody>
             {categories.map((category, index) => (
               <tr key={category.id}>
-                <td>
+                <td className="admin-table-title">
                   <Link href={`/admin/categories/${category.id}`}>{category.name}</Link>
                 </td>
-                <td>{category.slug}</td>
-                <td>{category.active ? "On the shop" : "Hidden"}</td>
-                <td>
+                <td data-label="Link">{category.slug}</td>
+                <td data-label="Status">{category.active ? "On the shop" : "Hidden"}</td>
+                <td className="admin-table-actions">
                   <CategoryRowActions
                     id={category.id}
                     name={category.name}

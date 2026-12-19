@@ -5,22 +5,22 @@ import { useEffect, useState } from "react";
 
 const SLIDES = [
   {
-    src: "/img/hero-suits.jpg",
-    href: "/shop?category=ladies-suits",
-    label: "Linen suits",
-    alt: "Linen suit sets from the shop, in mustard, green and black print.",
+    src: "/img/banner-ethnic.jpg",
+    href: "/shop",
+    label: "Ethnic wear",
+    alt: "Shree Shayam Collection banner with women’s suits, a saree, kids wear and men’s wear.",
   },
   {
-    src: "/img/hero-sarees.jpg",
-    href: "/shop?category=sarees",
-    label: "Chanderi silk",
-    alt: "Chanderi silk pieces from the shop, draped with a matching blouse piece.",
+    src: "/img/banner-tradition.jpg",
+    href: "/shop",
+    label: "Tradition in every thread",
+    alt: "Shree Shayam Collection family banner: Tradition in Every Thread, with ethnic wear, sarees, lehengas and kids and men’s wear.",
   },
   {
-    src: "/img/hero-mens.jpg",
-    href: "/shop?category=mens-wear",
-    label: "Men's wear",
-    alt: "Men's sweatshirts and a tracksuit from the shop.",
+    src: "/img/banner-family.jpg",
+    href: "/shop",
+    label: "Family collection",
+    alt: "Shree Shayam Collection family banner with ethnic wear, sarees, lehengas and kids and men’s wear.",
   },
 ];
 
@@ -40,46 +40,50 @@ export function HeroBanner() {
 
   return (
     <figure
-      className="hero-photo"
+      className="hero-banner"
       aria-roledescription="carousel"
       aria-label="Collection banners"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
     >
-      {SLIDES.map((item, i) => {
-        const nearby = i === index || i === (index + 1) % SLIDES.length;
-        if (!nearby) return null;
-        return (
-          <img
-            key={item.src}
-            className={i === index ? "is-active" : undefined}
-            src={item.src}
-            width={1280}
-            height={720}
-            alt={i === index ? item.alt : ""}
-            aria-hidden={i !== index}
-            loading={i === index ? "eager" : "lazy"}
-            fetchPriority={i === index ? "high" : "low"}
-            decoding="async"
-          />
-        );
-      })}
-      <Link href={slide.href} className="hero-shop">
-        Shop Now
-        <span aria-hidden="true"> →</span>
-      </Link>
-      <div className="hero-dots" role="tablist" aria-label="Choose a banner">
-        {SLIDES.map((item, i) => (
-          <button
-            key={item.src}
-            type="button"
-            role="tab"
-            aria-selected={i === index}
-            aria-label={item.label}
-            className={i === index ? "is-on" : undefined}
-            onClick={() => setIndex(i)}
-          />
-        ))}
+      <div className="hero-photo">
+        {SLIDES.map((item, i) => {
+          const nearby = i === index || i === (index + 1) % SLIDES.length;
+          if (!nearby) return null;
+          return (
+            <img
+              key={item.src}
+              className={i === index ? "is-active" : undefined}
+              src={item.src}
+              width={1672}
+              height={941}
+              alt={i === index ? item.alt : ""}
+              aria-hidden={i !== index}
+              loading={i === index ? "eager" : "lazy"}
+              fetchPriority={i === index ? "high" : "low"}
+              decoding="async"
+            />
+          );
+        })}
+      </div>
+      <div className="hero-bar">
+        <Link href={slide.href} className="hero-shop">
+          Shop Now
+          <span aria-hidden="true"> →</span>
+        </Link>
+        <div className="hero-dots" role="tablist" aria-label="Choose a banner">
+          {SLIDES.map((item, i) => (
+            <button
+              key={item.src}
+              type="button"
+              role="tab"
+              aria-selected={i === index}
+              aria-label={item.label}
+              className={i === index ? "is-on" : undefined}
+              onClick={() => setIndex(i)}
+            />
+          ))}
+        </div>
       </div>
     </figure>
   );

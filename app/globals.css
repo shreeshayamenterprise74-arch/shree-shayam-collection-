@@ -566,7 +566,7 @@ html.is-nav-open body,html.is-cart-open body,html.is-qv-open body{overflow:hidde
 .admin-head p{color:var(--muted);max-width:40rem}
 .admin-head-row{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.75rem;align-items:center}
 .admin-card{background:var(--white);border:1px solid var(--line);border-radius:var(--radius);padding:.9rem 1rem}
-.admin-card .btn + .btn{margin-top:.55rem}
+.admin-actions .btn + .btn{margin-top:0}
 .admin-stats{display:grid;gap:.75rem;grid-template-columns:repeat(auto-fit,minmax(8.5rem,1fr))}
 .admin-stat, .admin-stats .admin-card span{display:block;color:var(--muted);font-size:.78rem}
 .admin-stats strong{display:block;font-size:1.45rem;line-height:1.15;margin-top:.25rem}
@@ -612,6 +612,31 @@ html.is-nav-open body,html.is-cart-open body,html.is-qv-open body{overflow:hidde
 .status-sold{color:#1d6b3a}
 .status-lost{color:var(--muted)}
 .inquiry-message pre{white-space:pre-wrap;font-family:Outfit,system-ui,sans-serif;margin:0 0 1rem}
+@media (max-width:899px){
+  .admin-main{padding:.9rem .75rem 2.5rem}
+  .admin-head-row{align-items:flex-start}
+  .admin-head-row .btn{flex:none}
+  .admin-filters{flex-direction:column;align-items:stretch}
+  .admin-filters .field{min-width:0;width:100%}
+  .admin-card{padding:.8rem .8rem .35rem;overflow:hidden}
+  .admin-actions{flex-direction:column}
+  .admin-actions .btn{width:100%}
+  .admin-table thead{display:none}
+  .admin-table,.admin-table tbody,.admin-table tr,.admin-table td{display:block;width:100%}
+  .admin-table tr{display:flex;flex-direction:column;padding:.85rem 0;border-bottom:1px solid var(--line)}
+  .admin-table-title{order:-1}
+  .admin-table tr:last-child{border-bottom:0}
+  .admin-table td{border:0;padding:.18rem 0}
+  .admin-table td[data-label]{display:flex;justify-content:space-between;align-items:baseline;gap:.75rem}
+  .admin-table td[data-label]::before{content:attr(data-label);flex:none;color:var(--muted);font-size:.72rem;letter-spacing:.06em;text-transform:uppercase}
+  .admin-table-title{font-size:1.05rem;font-weight:500;padding-bottom:.3rem}
+  .admin-table-title .tag{margin-left:.4rem}
+  .admin-table-actions{padding-top:.45rem;padding-bottom:.55rem}
+  .admin-row-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.4rem}
+  .admin-row-actions .btn{width:100%;min-height:40px;padding:.4rem .5rem}
+  .admin-dialog-actions{flex-wrap:wrap}
+  .admin-dialog-actions .btn{flex:1 1 7rem}
+}
 /* PDP: sticky photo must not keep a relative `top` offset (it overflowed the next section). */
 .pdp-photo{top:auto}
 @media (min-width:720px){

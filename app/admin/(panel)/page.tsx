@@ -44,11 +44,13 @@ export default async function AdminHomePage() {
             <tbody>
               {recent.map((inquiry) => (
                 <tr key={inquiry.id}>
-                  <td>{when(inquiry.createdAt)}</td>
-                  <td>
+                  <td data-label="When">{when(inquiry.createdAt)}</td>
+                  <td className="admin-table-title">
                     <Link href={`/admin/inquiries/${inquiry.id}`}>{inquiry.productName || inquiry.kind}</Link>
                   </td>
-                  <td className={`status status-${inquiry.status}`}>{inquiry.status}</td>
+                  <td className={`status status-${inquiry.status}`} data-label="Status">
+                    {inquiry.status}
+                  </td>
                 </tr>
               ))}
             </tbody>

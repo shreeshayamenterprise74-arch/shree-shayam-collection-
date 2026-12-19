@@ -52,14 +52,14 @@ export function ProductList({
             <tbody>
               {visible.map((product, index) => (
                 <tr key={product.id}>
-                  <td>
+                  <td className="admin-table-title">
                     <Link href={`/admin/products/${product.id}`}>{product.name}</Link>
                     {product.featured ? <span className="tag">Home</span> : null}
                   </td>
-                  <td>{product.category}</td>
-                  <td>{priceLabel(product.price)}</td>
-                  <td>{product.active ? "On the shop" : "Hidden"}</td>
-                  <td>
+                  <td data-label="Category">{product.category}</td>
+                  <td data-label="Price">{priceLabel(product.price)}</td>
+                  <td data-label="Status">{product.active ? "On the shop" : "Hidden"}</td>
+                  <td className="admin-table-actions">
                     <ProductRowActions
                       id={product.id}
                       name={product.name}
