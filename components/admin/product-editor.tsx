@@ -1,27 +1,30 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 import { deleteProduct, saveProduct } from "@/app/admin/actions";
+import { AdminDialog } from "@/components/admin/dialog";
 import { slugify } from "@/lib/format";
 import type { AdminCategory, AdminProduct } from "@/lib/types";
 
 export function ProductEditor({ categories, product }: { categories: AdminCategory[]; product?: AdminProduct }) {
   const router = useRouter();
+  const pendingForm = useRef<FormData | null>(null);
   const [name, setName] = useState(product?.name ?? "");
   const [slug, setSlug] = useState(product?.slug ?? "");
   const [slugEdited, setSlugEdited] = useState(Boolean(product));
   const [error, setError] = useState("");
-  const [message, setMessage] = useState("");
   const [pending, setPending] = useState(false);
+  const [confirmSave, setConfirmSave] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const [saved, setSaved] = useState(false);
 
-  async function onSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
+  async function save(formData: FormData) {
     setPending(true);
     setError("");
-    setMessage("");
-    const result = await saveProduct(new FormData(event.currentTarget));
+    const result = await saveProduct(formData);
     setPending(false);
+    setConfirmSave(false);
     if (result.error) {
       setError(result.error);
       return;
@@ -31,15 +34,29 @@ export function ProductEditor({ categories, product }: { categories: AdminCatego
       router.refresh();
       return;
     }
-    setMessage("Saved.");
+    setSaved(true);
     router.refresh();
   }
 
+  async function onSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const formData = new FormData(event.currentTarget);
+    if (product) {
+      pendingForm.current = formData;
+      setConfirmSave(true);
+      return;
+    }
+    await save(formData);
+  }
+
   async function onDelete() {
-    if (!product || !confirm(`Delete ${product.name}?`)) return;
+    if (!product) return;
+    setPending(true);
     const result = await deleteProduct(product.id);
+    setPending(false);
     if (result.error) {
       setError(result.error);
+      setConfirmDelete(false);
       return;
     }
     router.push("/admin/products");
@@ -133,17 +150,54 @@ export function ProductEditor({ categories, product }: { categories: AdminCatego
         <input name="images" type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple />
       </label>
       {error ? <p className="form-error">{error}</p> : null}
-      {message ? <p className="form-ok">{message}</p> : null}
       <div className="admin-actions">
         <button className="btn btn-solid" type="submit" disabled={pending}>
           {pending ? "Saving…" : "Save product"}
         </button>
         {product ? (
-          <button className="btn btn-line" type="button" onClick={onDelete}>
+          <button className="btn btn-line" type="button" onClick={() => setConfirmDelete(true)}>
             Delete product
           </button>
         ) : null}
       </div>
+      <AdminDialog
+        open={confirmSave}
+        title="Update product"
+        confirmLabel="Update"
+        pending={pending}
+        onCancel={() => setConfirmSave(false)}
+        onConfirm={() => {
+          if (pendingForm.current) void save(pendingForm.current);
+        }}
+      >
+        <p>
+          Save the changes to <strong>{product?.name}</strong>?
+        </p>
+      </AdminDialog>
+      <AdminDialog
+        open={saved}
+        title="Product updated"
+        tone="success"
+        confirmLabel="Done"
+        hideCancel
+        onCancel={() => setSaved(false)}
+        onConfirm={() => setSaved(false)}
+      >
+        <p>The product details are saved.</p>
+      </AdminDialog>
+      <AdminDialog
+        open={confirmDelete}
+        title="Delete product"
+        tone="danger"
+        confirmLabel="Delete"
+        pending={pending}
+        onCancel={() => setConfirmDelete(false)}
+        onConfirm={() => void onDelete()}
+      >
+        <p>
+          Delete <strong>{product?.name}</strong>? This cannot be undone.
+        </p>
+      </AdminDialog>
     </form>
   );
 }

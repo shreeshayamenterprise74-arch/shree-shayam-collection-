@@ -1,8 +1,9 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 import { deleteInquiry, updateInquiry } from "@/app/admin/actions";
+import { AdminDialog } from "@/components/admin/dialog";
 import type { Inquiry } from "@/lib/types";
 
 const STATUSES = [
@@ -14,22 +15,43 @@ const STATUSES = [
 
 export function InquiryEditor({ inquiry }: { inquiry: Inquiry }) {
   const router = useRouter();
+  const pendingForm = useRef<FormData | null>(null);
   const [error, setError] = useState("");
-  const [message, setMessage] = useState("");
   const [pending, setPending] = useState(false);
+  const [confirmSave, setConfirmSave] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const [saved, setSaved] = useState(false);
 
-  async function onSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
+  async function save(formData: FormData) {
     setPending(true);
     setError("");
-    setMessage("");
-    const result = await updateInquiry(new FormData(event.currentTarget));
+    const result = await updateInquiry(formData);
     setPending(false);
+    setConfirmSave(false);
     if (result.error) {
       setError(result.error);
       return;
     }
-    setMessage("Saved.");
+    setSaved(true);
+    router.refresh();
+  }
+
+  function onSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    pendingForm.current = new FormData(event.currentTarget);
+    setConfirmSave(true);
+  }
+
+  async function onDelete() {
+    setPending(true);
+    const result = await deleteInquiry(inquiry.id);
+    setPending(false);
+    if (result.error) {
+      setError(result.error);
+      setConfirmDelete(false);
+      return;
+    }
+    router.push("/admin/inquiries");
     router.refresh();
   }
 
@@ -65,31 +87,48 @@ export function InquiryEditor({ inquiry }: { inquiry: Inquiry }) {
         <textarea name="adminNote" rows={3} defaultValue={inquiry.adminNote ?? ""} />
       </label>
       {error ? <p className="form-error">{error}</p> : null}
-      {message ? <p className="form-ok">{message}</p> : null}
       <div className="admin-actions">
         <button className="btn btn-solid" type="submit" disabled={pending}>
           {pending ? "Saving…" : "Update order"}
         </button>
-        <button
-          className="btn btn-line"
-          type="button"
-          disabled={pending}
-          onClick={async () => {
-            if (!confirm("Delete this order?")) return;
-            setPending(true);
-            const result = await deleteInquiry(inquiry.id);
-            setPending(false);
-            if (result.error) {
-              setError(result.error);
-              return;
-            }
-            router.push("/admin/inquiries");
-            router.refresh();
-          }}
-        >
+        <button className="btn btn-line" type="button" disabled={pending} onClick={() => setConfirmDelete(true)}>
           Delete order
         </button>
       </div>
+      <AdminDialog
+        open={confirmSave}
+        title="Update order"
+        confirmLabel="Update"
+        pending={pending}
+        onCancel={() => setConfirmSave(false)}
+        onConfirm={() => {
+          if (pendingForm.current) void save(pendingForm.current);
+        }}
+      >
+        <p>Save the changes to this order?</p>
+      </AdminDialog>
+      <AdminDialog
+        open={saved}
+        title="Order updated"
+        tone="success"
+        confirmLabel="Done"
+        hideCancel
+        onCancel={() => setSaved(false)}
+        onConfirm={() => setSaved(false)}
+      >
+        <p>The order details are saved.</p>
+      </AdminDialog>
+      <AdminDialog
+        open={confirmDelete}
+        title="Delete order"
+        tone="danger"
+        confirmLabel="Delete"
+        pending={pending}
+        onCancel={() => setConfirmDelete(false)}
+        onConfirm={() => void onDelete()}
+      >
+        <p>Delete this order? This cannot be undone.</p>
+      </AdminDialog>
     </form>
   );
 }

@@ -125,8 +125,11 @@ async function swapSort(
   table: "categories" | "products",
   id: string,
   direction: "up" | "down",
+  categoryId?: string,
 ) {
-  const { data: rows, error } = await supabase.from(table).select("id, sort_order").order("sort_order").order("name");
+  let query = supabase.from(table).select("id, sort_order").order("sort_order").order("name");
+  if (table === "products" && categoryId) query = query.eq("category_id", categoryId);
+  const { data: rows, error } = await query;
   if (error || !rows) return { error: dbError(error?.message || "Could not change the order.") };
   const index = rows.findIndex((row) => row.id === id);
   const swapWith = direction === "up" ? index - 1 : index + 1;
@@ -152,10 +155,10 @@ export async function moveCategory(id: string, direction: "up" | "down") {
   return swapSort(auth.supabase, "categories", id, direction);
 }
 
-export async function moveProduct(id: string, direction: "up" | "down") {
+export async function moveProduct(id: string, direction: "up" | "down", categoryId?: string) {
   const auth = await requireUser();
   if (auth.error) return { error: auth.error };
-  return swapSort(auth.supabase, "products", id, direction);
+  return swapSort(auth.supabase, "products", id, direction, categoryId);
 }
 
 export async function deleteCategory(id: string) {

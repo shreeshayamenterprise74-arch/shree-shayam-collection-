@@ -133,6 +133,7 @@ export type ProductListItem = {
   active: boolean;
   featured: boolean;
   category: string;
+  categoryId: string;
   imageUrl: string | null;
   imageKey: string;
 };
@@ -141,7 +142,7 @@ export async function listProducts() {
   const supabase = await adminDb();
   const { data, error } = await supabase
     .from("products")
-    .select("id, slug, name, price, active, featured, image_key, sort_order, categories(name)")
+    .select("id, slug, name, price, active, featured, image_key, sort_order, category_id, categories(name)")
     .order("sort_order")
     .order("name");
   if (error) throw new Error(error.message);
@@ -156,6 +157,7 @@ export async function listProducts() {
       active: row.active,
       featured: row.featured,
       category: category?.name ?? "",
+      categoryId: row.category_id,
       imageUrl: images[0]?.image_url ?? null,
       imageKey: row.image_key,
     } satisfies ProductListItem;

@@ -1,13 +1,12 @@
 import Link from "next/link";
-import { ProductRowActions } from "@/components/admin/row-actions";
-import { listProducts, requireAdmin, requireSession } from "@/lib/admin";
-import { priceLabel } from "@/lib/format";
+import { ProductList } from "@/components/admin/product-list";
+import { listCategories, listProducts, requireAdmin, requireSession } from "@/lib/admin";
 
 export const dynamic = "force-dynamic";
 
 export default async function ProductsPage() {
   await requireSession();
-  const [, products] = await Promise.all([requireAdmin(), listProducts()]);
+  const [, products, categories] = await Promise.all([requireAdmin(), listProducts(), listCategories()]);
   return (
     <>
       <header className="admin-head admin-head-row">
@@ -18,44 +17,10 @@ export default async function ProductsPage() {
           Add product
         </Link>
       </header>
-      <div className="admin-card">
-        {products.length ? (
-          <table className="admin-table">
-            <thead>
-              <tr>
-                <th>Product</th>
-                <th>Category</th>
-                <th>Price</th>
-                <th>Status</th>
-                <th>Order</th>
-              </tr>
-            </thead>
-            <tbody>
-              {products.map((product, index) => (
-                <tr key={product.id}>
-                  <td>
-                    <Link href={`/admin/products/${product.id}`}>{product.name}</Link>
-                    {product.featured ? <span className="tag">Home</span> : null}
-                  </td>
-                  <td>{product.category}</td>
-                  <td>{priceLabel(product.price)}</td>
-                  <td>{product.active ? "On the shop" : "Hidden"}</td>
-                  <td>
-                    <ProductRowActions
-                      id={product.id}
-                      name={product.name}
-                      first={index === 0}
-                      last={index === products.length - 1}
-                    />
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        ) : (
-          <p>No products yet.</p>
-        )}
-      </div>
+      <ProductList
+        products={products}
+        categories={categories.map((category) => ({ id: category.id, name: category.name }))}
+      />
     </>
   );
 }

@@ -575,6 +575,22 @@ html.is-nav-open body,html.is-cart-open body,html.is-qv-open body{overflow:hidde
 .admin-row-actions{display:flex;flex-wrap:wrap;gap:.35rem;align-items:center}
 .admin-row-actions .btn{padding:.35rem .55rem;font-size:.78rem;margin:0}
 .admin-row-actions .form-error{flex-basis:100%;margin:0}
+.admin-filters{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:.75rem}
+.admin-filters .field{min-width:min(18rem,100%);margin:0}
+.admin-filter-count{margin:0;color:var(--muted);font-size:.9rem}
+.admin-dialog-root{position:fixed;inset:0;z-index:80;display:grid;place-items:center;padding:1rem}
+.admin-dialog-backdrop{position:absolute;inset:0;border:0;background:rgba(18,33,30,.46)}
+.admin-dialog{position:relative;width:min(26rem,100%);padding:1.2rem 1.2rem 1.05rem;border:1px solid var(--line);border-radius:1.1rem;background:var(--white);box-shadow:var(--shadow)}
+.admin-dialog h2{margin:0 0 .45rem;font-size:1.35rem}
+.admin-dialog-body{color:var(--muted)}
+.admin-dialog-body p{margin:0}
+.admin-dialog-body strong{color:var(--ink)}
+.admin-dialog-actions{display:flex;justify-content:flex-end;gap:.55rem;margin-top:1.1rem}
+.admin-dialog-actions .btn{margin:0}
+.admin-dialog-danger h2{color:#9b2c2c}
+.admin-dialog-success h2{color:#1d6b3a}
+.btn-danger{background:#9b2c2c;color:#fff;border-color:#9b2c2c}
+.btn-danger:hover{background:#7f2424;color:#fff}
 .admin-auth{max-width:32rem;margin:2rem auto;padding:0 1rem 3rem}
 .admin-auth h1{margin-bottom:.6rem}
 .admin-steps{padding-left:1.2rem;display:grid;gap:.45rem}
