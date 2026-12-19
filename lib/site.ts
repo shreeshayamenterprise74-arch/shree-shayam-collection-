@@ -1,8 +1,5 @@
-/** WhatsApp number — TEMPORARY PLACEHOLDER.
- *  +91 82782 23406 belongs to a different listing
- *  (Shree Shyam Collection, Ashri Gate, Jind), not the
- *  Eklavya Stadium store. Swap this one constant. */
-export const WHATSAPP_NUMBER = "918278223406";
+/** WhatsApp number for shop enquiries and cart orders. */
+export const WHATSAPP_NUMBER = "917056700925";
 
 export const SITE_URL = "https://shree-shayam-collection.vercel.app";
 

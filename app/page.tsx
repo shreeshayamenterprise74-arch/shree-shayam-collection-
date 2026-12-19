@@ -7,10 +7,18 @@ import { MAPS_DIR, STORE } from "@/lib/site";
 
 export const revalidate = 60;
 
+const PER_CATEGORY = 4;
+
 export default async function HomePage() {
   const { categories, products } = await getCatalog();
-  const featured = products.filter((product) => product.featured);
-  const pieces = (featured.length ? featured : products).slice(0, 6);
+  const groups = categories
+    .map((category) => {
+      const items = products.filter((product) => product.catSlug === category.id);
+      const featured = items.filter((product) => product.featured);
+      const rest = items.filter((product) => !product.featured);
+      return { category, total: items.length, pieces: [...featured, ...rest].slice(0, PER_CATEGORY) };
+    })
+    .filter((group) => group.pieces.length);
 
   return (
     <>
@@ -56,21 +64,33 @@ export default async function HomePage() {
       </section>
 
       <section id="featured" className="section shop" aria-labelledby="featured-title">
-        <div className="featured-head reveal">
-          <div className="section-head">
-            <p className="eyebrow">From the shop</p>
-            <h2 id="featured-title">A few pieces</h2>
-            <p className="section-lead">
-              A short look at the collection. Every enquiry and cart order is sent on WhatsApp — there is no payment on this website.
-            </p>
-          </div>
-          <Link className="btn btn-line" href="/shop">
-            See all
-          </Link>
+        <div className="section-head reveal">
+          <p className="eyebrow">From the shop</p>
+          <h2 id="featured-title">Pieces by category</h2>
+          <p className="section-lead">
+            A short look at each collection. Every enquiry and cart order is sent on WhatsApp — there is no payment on this website.
+          </p>
         </div>
-        <div className="product-grid">
-          {pieces.map((product) => (
-            <ProductCard key={product.id} product={product} />
+        <div className="home-cats">
+          {groups.map((group) => (
+            <section key={group.category.id} aria-labelledby={`home-${group.category.id}`}>
+              <div className="home-cat-head">
+                <div>
+                  <h3 id={`home-${group.category.id}`}>{group.category.name}</h3>
+                  <p>
+                    {group.total} {group.total === 1 ? "piece" : "pieces"}
+                  </p>
+                </div>
+                <Link className="btn btn-line" href={`/shop?category=${group.category.id}`}>
+                  See all
+                </Link>
+              </div>
+              <div className="product-grid">
+                {group.pieces.map((product) => (
+                  <ProductCard key={product.id} product={product} />
+                ))}
+              </div>
+            </section>
           ))}
         </div>
       </section>

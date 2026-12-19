@@ -477,6 +477,11 @@ html.is-nav-open body,html.is-cart-open body,html.is-qv-open body{overflow:hidde
 .visit-strip .btn-solid:hover{background:var(--ivory);color:var(--maroon-deep)}
 
 .featured-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:.8rem;margin-bottom:1.4rem}
+.home-cats{display:grid;gap:2.6rem}
+.home-cat-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:.8rem;margin-bottom:1rem}
+.home-cat-head h3{margin:0;font-size:1.7rem}
+.home-cat-head p{margin:.15rem 0 0;color:var(--muted);font-size:.9rem}
+.home-cat-head .btn{flex:none}
 .sell-list{list-style:none;margin:0;padding:0;display:grid;gap:.7rem}
 .sell-list a{
   display:grid;grid-template-columns:72px 1fr;gap:.85rem;align-items:center;
