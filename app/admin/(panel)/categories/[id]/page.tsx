@@ -1,10 +1,11 @@
 import { notFound } from "next/navigation";
 import { CategoryEditor } from "@/components/admin/category-editor";
-import { getCategory } from "@/lib/admin";
+import { getCategory, requireAdmin } from "@/lib/admin";
 
 export const dynamic = "force-dynamic";
 
 export default async function EditCategoryPage({ params }: { params: Promise<{ id: string }> }) {
+  await requireAdmin();
   const { id } = await params;
   const category = await getCategory(id);
   if (!category) notFound();

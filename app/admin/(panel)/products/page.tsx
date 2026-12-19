@@ -1,10 +1,11 @@
 import Link from "next/link";
-import { listProducts } from "@/lib/admin";
+import { listProducts, requireAdmin } from "@/lib/admin";
 import { priceLabel } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
 
 export default async function ProductsPage() {
+  await requireAdmin();
   const products = await listProducts();
   return (
     <>

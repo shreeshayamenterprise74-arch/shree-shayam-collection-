@@ -1,11 +1,12 @@
 import { notFound } from "next/navigation";
 import { InquiryEditor } from "@/components/admin/inquiry-editor";
-import { getInquiry } from "@/lib/admin";
+import { getInquiry, requireAdmin } from "@/lib/admin";
 import { when } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
 
 export default async function InquiryPage({ params }: { params: Promise<{ id: string }> }) {
+  await requireAdmin();
   const { id } = await params;
   const inquiry = await getInquiry(id);
   if (!inquiry) notFound();

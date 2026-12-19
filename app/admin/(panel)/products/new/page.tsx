@@ -1,9 +1,10 @@
 import { ProductEditor } from "@/components/admin/product-editor";
-import { listCategories } from "@/lib/admin";
+import { listCategories, requireAdmin } from "@/lib/admin";
 
 export const dynamic = "force-dynamic";
 
 export default async function NewProductPage() {
+  await requireAdmin();
   const categories = await listCategories();
   return (
     <>

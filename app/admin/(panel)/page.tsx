@@ -1,10 +1,11 @@
 import Link from "next/link";
-import { listInquiries, visitStats } from "@/lib/admin";
+import { listInquiries, requireAdmin, visitStats } from "@/lib/admin";
 import { priceLabel, when } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
 
 export default async function AdminHomePage() {
+  await requireAdmin();
   const [stats, inquiries] = await Promise.all([visitStats(), listInquiries()]);
   const recent = inquiries.slice(0, 6);
   return (

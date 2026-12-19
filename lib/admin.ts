@@ -1,4 +1,5 @@
 import { cache } from "react";
+import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { isMissingSchema } from "@/lib/supabase/errors";
 import { money } from "@/lib/format";
@@ -24,6 +25,12 @@ export async function schemaReady() {
 
 export async function adminUser() {
   return adminGate();
+}
+
+export async function requireAdmin() {
+  const gate = await adminGate();
+  if (!gate.ready || !gate.user || !gate.isAdmin) redirect("/admin/login");
+  return gate;
 }
 
 export function projectSqlUrl() {

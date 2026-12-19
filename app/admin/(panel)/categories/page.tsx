@@ -1,9 +1,10 @@
 import Link from "next/link";
-import { listCategories } from "@/lib/admin";
+import { listCategories, requireAdmin } from "@/lib/admin";
 
 export const dynamic = "force-dynamic";
 
 export default async function CategoriesPage() {
+  await requireAdmin();
   const categories = await listCategories();
   return (
     <>
