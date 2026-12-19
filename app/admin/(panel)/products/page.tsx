@@ -1,12 +1,13 @@
 import Link from "next/link";
-import { listProducts, requireAdmin } from "@/lib/admin";
+import { ProductRowActions } from "@/components/admin/row-actions";
+import { listProducts, requireAdmin, requireSession } from "@/lib/admin";
 import { priceLabel } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
 
 export default async function ProductsPage() {
-  await requireAdmin();
-  const products = await listProducts();
+  await requireSession();
+  const [, products] = await Promise.all([requireAdmin(), listProducts()]);
   return (
     <>
       <header className="admin-head admin-head-row">
@@ -26,10 +27,11 @@ export default async function ProductsPage() {
                 <th>Category</th>
                 <th>Price</th>
                 <th>Status</th>
+                <th>Order</th>
               </tr>
             </thead>
             <tbody>
-              {products.map((product) => (
+              {products.map((product, index) => (
                 <tr key={product.id}>
                   <td>
                     <Link href={`/admin/products/${product.id}`}>{product.name}</Link>
@@ -38,6 +40,14 @@ export default async function ProductsPage() {
                   <td>{product.category}</td>
                   <td>{priceLabel(product.price)}</td>
                   <td>{product.active ? "On the shop" : "Hidden"}</td>
+                  <td>
+                    <ProductRowActions
+                      id={product.id}
+                      name={product.name}
+                      first={index === 0}
+                      last={index === products.length - 1}
+                    />
+                  </td>
                 </tr>
               ))}
             </tbody>

@@ -1,11 +1,12 @@
 import Link from "next/link";
-import { listCategories, requireAdmin } from "@/lib/admin";
+import { CategoryRowActions } from "@/components/admin/row-actions";
+import { listCategories, requireAdmin, requireSession } from "@/lib/admin";
 
 export const dynamic = "force-dynamic";
 
 export default async function CategoriesPage() {
-  await requireAdmin();
-  const categories = await listCategories();
+  await requireSession();
+  const [, categories] = await Promise.all([requireAdmin(), listCategories()]);
   return (
     <>
       <header className="admin-head admin-head-row">
@@ -23,16 +24,25 @@ export default async function CategoriesPage() {
               <th>Category</th>
               <th>Link</th>
               <th>Status</th>
+              <th>Actions</th>
             </tr>
           </thead>
           <tbody>
-            {categories.map((category) => (
+            {categories.map((category, index) => (
               <tr key={category.id}>
                 <td>
                   <Link href={`/admin/categories/${category.id}`}>{category.name}</Link>
                 </td>
                 <td>{category.slug}</td>
                 <td>{category.active ? "On the shop" : "Hidden"}</td>
+                <td>
+                  <CategoryRowActions
+                    id={category.id}
+                    name={category.name}
+                    first={index === 0}
+                    last={index === categories.length - 1}
+                  />
+                </td>
               </tr>
             ))}
           </tbody>

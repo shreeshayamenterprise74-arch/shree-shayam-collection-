@@ -1,21 +1,21 @@
 import { notFound } from "next/navigation";
 import { InquiryEditor } from "@/components/admin/inquiry-editor";
-import { getInquiry, requireAdmin } from "@/lib/admin";
+import { getInquiry, requireAdmin, requireSession } from "@/lib/admin";
 import { when } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
 
 export default async function InquiryPage({ params }: { params: Promise<{ id: string }> }) {
-  await requireAdmin();
+  await requireSession();
   const { id } = await params;
-  const inquiry = await getInquiry(id);
+  const [, inquiry] = await Promise.all([requireAdmin(), getInquiry(id)]);
   if (!inquiry) notFound();
 
   return (
     <>
       <header className="admin-head">
         <p className="eyebrow">{when(inquiry.createdAt)}</p>
-        <h1>{inquiry.productName || "WhatsApp enquiry"}</h1>
+        <h1>{inquiry.productName || "Order"}</h1>
         <p>
           {inquiry.kind}
           {inquiry.categoryName ? ` · ${inquiry.categoryName}` : ""}

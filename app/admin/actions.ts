@@ -47,10 +47,11 @@ async function filesFrom(formData: FormData, name: string) {
 async function requireUser() {
   const supabase = await createClient();
   const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) return { supabase, error: "Sign in again." as const };
-  return { supabase, error: null, user };
+    data: { session },
+  } = await supabase.auth.getSession();
+  const userId = session?.user?.id;
+  if (!userId) return { supabase, error: "Sign in again." as const };
+  return { supabase, error: null, user: { id: userId } };
 }
 
 export async function saveCategory(formData: FormData) {
@@ -117,6 +118,44 @@ export async function saveCategory(formData: FormData) {
   } catch (error) {
     return { error: error instanceof Error ? error.message : "Could not save the category." };
   }
+}
+
+async function swapSort(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  table: "categories" | "products",
+  id: string,
+  direction: "up" | "down",
+) {
+  const { data: rows, error } = await supabase.from(table).select("id, sort_order").order("sort_order").order("name");
+  if (error || !rows) return { error: dbError(error?.message || "Could not change the order.") };
+  const index = rows.findIndex((row) => row.id === id);
+  const swapWith = direction === "up" ? index - 1 : index + 1;
+  if (index < 0 || swapWith < 0 || swapWith >= rows.length) return { ok: true };
+  const current = rows[index];
+  const other = rows[swapWith];
+  const currentOrder = current.sort_order === other.sort_order ? index : current.sort_order;
+  const otherOrder = current.sort_order === other.sort_order ? swapWith : other.sort_order;
+  const first = await supabase.from(table).update({ sort_order: otherOrder }).eq("id", current.id);
+  if (first.error) return { error: dbError(first.error.message) };
+  const second = await supabase.from(table).update({ sort_order: currentOrder }).eq("id", other.id);
+  if (second.error) return { error: dbError(second.error.message) };
+  revalidateTag("catalog");
+  revalidatePath("/", "layout");
+  revalidatePath("/admin/categories");
+  revalidatePath("/admin/products");
+  return { ok: true };
+}
+
+export async function moveCategory(id: string, direction: "up" | "down") {
+  const auth = await requireUser();
+  if (auth.error) return { error: auth.error };
+  return swapSort(auth.supabase, "categories", id, direction);
+}
+
+export async function moveProduct(id: string, direction: "up" | "down") {
+  const auth = await requireUser();
+  if (auth.error) return { error: auth.error };
+  return swapSort(auth.supabase, "products", id, direction);
 }
 
 export async function deleteCategory(id: string) {
@@ -223,6 +262,53 @@ export async function deleteProduct(id: string) {
   if (error) return { error: dbError(error.message) };
   revalidateTag("catalog");
   revalidatePath("/", "layout");
+  return { ok: true };
+}
+
+export async function createInquiry(formData: FormData) {
+  const auth = await requireUser();
+  if (auth.error) return { error: auth.error };
+  const { supabase } = auth;
+  const kind = String(formData.get("kind") || "general");
+  if (!["product", "cart", "general"].includes(kind)) return { error: "Choose an order type." };
+  const customerName = String(formData.get("customerName") || "").trim();
+  const customerPhone = String(formData.get("customerPhone") || "").trim();
+  const productName = String(formData.get("productName") || "").trim();
+  const note = String(formData.get("note") || "").trim();
+  const message =
+    String(formData.get("message") || "").trim() ||
+    ["Shop order", customerName && `Name: ${customerName}`, customerPhone && `Phone: ${customerPhone}`, productName && `About: ${productName}`, note]
+      .filter(Boolean)
+      .join("\n");
+  if (!message) return { error: "Enter the order details." };
+
+  const { data, error } = await supabase
+    .from("inquiries")
+    .insert({
+      kind,
+      status: "new",
+      product_name: productName || null,
+      customer_name: customerName || null,
+      customer_phone: customerPhone || null,
+      note: note || null,
+      message: message.slice(0, 4000),
+      page_path: "/admin/inquiries/new",
+    })
+    .select("id")
+    .single();
+  if (error || !data) return { error: dbError(error?.message || "Could not save the order.") };
+  revalidatePath("/admin/inquiries");
+  revalidatePath("/admin");
+  return { id: data.id };
+}
+
+export async function deleteInquiry(id: string) {
+  const auth = await requireUser();
+  if (auth.error) return { error: auth.error };
+  const { error } = await auth.supabase.from("inquiries").delete().eq("id", id);
+  if (error) return { error: dbError(error.message) };
+  revalidatePath("/admin/inquiries");
+  revalidatePath("/admin");
   return { ok: true };
 }
 

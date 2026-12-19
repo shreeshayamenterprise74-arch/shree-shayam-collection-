@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
-import { updateInquiry } from "@/app/admin/actions";
+import { deleteInquiry, updateInquiry } from "@/app/admin/actions";
 import type { Inquiry } from "@/lib/types";
 
 const STATUSES = [
@@ -66,9 +66,30 @@ export function InquiryEditor({ inquiry }: { inquiry: Inquiry }) {
       </label>
       {error ? <p className="form-error">{error}</p> : null}
       {message ? <p className="form-ok">{message}</p> : null}
-      <button className="btn btn-solid" type="submit" disabled={pending}>
-        {pending ? "Saving…" : "Update inquiry"}
-      </button>
+      <div className="admin-actions">
+        <button className="btn btn-solid" type="submit" disabled={pending}>
+          {pending ? "Saving…" : "Update order"}
+        </button>
+        <button
+          className="btn btn-line"
+          type="button"
+          disabled={pending}
+          onClick={async () => {
+            if (!confirm("Delete this order?")) return;
+            setPending(true);
+            const result = await deleteInquiry(inquiry.id);
+            setPending(false);
+            if (result.error) {
+              setError(result.error);
+              return;
+            }
+            router.push("/admin/inquiries");
+            router.refresh();
+          }}
+        >
+          Delete order
+        </button>
+      </div>
     </form>
   );
 }

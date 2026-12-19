@@ -14,7 +14,7 @@ export default async function SetupPage() {
     <section className="admin-auth">
       <p className="eyebrow">Shop admin</p>
       <h1>Create the admin account</h1>
-      <p>The first account becomes the only admin. Do this as soon as the database is ready.</p>
+      <p>The first account becomes the only admin. Use a login id and password.</p>
       <SetupForm />
       <p>
         Already created it? <Link href="/admin/login">Sign in</Link>.

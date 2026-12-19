@@ -1,11 +1,11 @@
 import { ProductEditor } from "@/components/admin/product-editor";
-import { listCategories, requireAdmin } from "@/lib/admin";
+import { listCategories, requireAdmin, requireSession } from "@/lib/admin";
 
 export const dynamic = "force-dynamic";
 
 export default async function NewProductPage() {
-  await requireAdmin();
-  const categories = await listCategories();
+  await requireSession();
+  const [, categories] = await Promise.all([requireAdmin(), listCategories()]);
   return (
     <>
       <header className="admin-head">

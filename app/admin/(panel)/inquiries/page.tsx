@@ -1,16 +1,22 @@
 import Link from "next/link";
-import { listInquiries, requireAdmin } from "@/lib/admin";
+import { InquiryRowActions } from "@/components/admin/row-actions";
+import { listInquiries, requireAdmin, requireSession } from "@/lib/admin";
 import { priceLabel, when } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
 
 export default async function InquiriesPage() {
-  await requireAdmin();
-  const inquiries = await listInquiries();
+  await requireSession();
+  const [, inquiries] = await Promise.all([requireAdmin(), listInquiries()]);
   return (
     <>
-      <header className="admin-head">
-        <h1>Orders</h1>
+      <header className="admin-head admin-head-row">
+        <div>
+          <h1>Orders</h1>
+        </div>
+        <Link className="btn btn-solid" href="/admin/inquiries/new">
+          Add order
+        </Link>
       </header>
       <div className="admin-card">
         {inquiries.length ? (
@@ -22,6 +28,7 @@ export default async function InquiriesPage() {
                 <th>About</th>
                 <th>Status</th>
                 <th>Sale</th>
+                <th>Actions</th>
               </tr>
             </thead>
             <tbody>
@@ -34,12 +41,15 @@ export default async function InquiriesPage() {
                   </td>
                   <td className={`status status-${inquiry.status}`}>{inquiry.status}</td>
                   <td>{inquiry.saleAmount != null ? priceLabel(inquiry.saleAmount) : "—"}</td>
+                  <td>
+                    <InquiryRowActions id={inquiry.id} label={inquiry.productName || inquiry.kind} />
+                  </td>
                 </tr>
               ))}
             </tbody>
           </table>
         ) : (
-          <p>No inquiries yet.</p>
+          <p>No orders yet.</p>
         )}
       </div>
     </>

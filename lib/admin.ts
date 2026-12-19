@@ -1,36 +1,63 @@
 import { cache } from "react";
+import { unstable_cache } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { createPublicClient } from "@/lib/supabase/public";
 import { isMissingSchema } from "@/lib/supabase/errors";
 import { money } from "@/lib/format";
 import type { AdminCategory, AdminProduct, Inquiry, InquiryItem, InquiryStatus } from "@/lib/types";
 
+async function signedInUserId(supabase: Awaited<ReturnType<typeof createClient>>) {
+  const {
+    data: { session },
+  } = await supabase.auth.getSession();
+  return session?.user?.id ?? null;
+}
+
 const adminGate = cache(async function adminGate() {
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) {
-    const { error } = await supabase.from("categories").select("id").limit(1);
-    return { supabase, user: null, isAdmin: false, ready: !isMissingSchema(error) };
-  }
+  const userId = await signedInUserId(supabase);
+  const user = userId ? { id: userId } : null;
+  if (!user) return { supabase, user: null, isAdmin: false, ready: true };
   const { data, error } = await supabase.from("admin_users").select("user_id").eq("user_id", user.id).maybeSingle();
   if (isMissingSchema(error)) return { supabase, user, isAdmin: false, ready: false };
   return { supabase, user, isAdmin: Boolean(data), ready: true };
 });
 
+const cachedSchemaReady = unstable_cache(
+  async () => {
+    const supabase = createPublicClient();
+    if (!supabase) return false;
+    const { error } = await supabase.from("categories").select("id").limit(1);
+    return !isMissingSchema(error);
+  },
+  ["schema-ready"],
+  { revalidate: 60 },
+);
+
 export async function schemaReady() {
-  return (await adminGate()).ready;
+  return cachedSchemaReady();
 }
 
 export async function adminUser() {
   return adminGate();
 }
 
+export async function requireSession() {
+  const supabase = await createClient();
+  const userId = await signedInUserId(supabase);
+  if (!userId) redirect("/admin/login");
+  return { supabase, userId };
+}
+
 export async function requireAdmin() {
   const gate = await adminGate();
   if (!gate.ready || !gate.user || !gate.isAdmin) redirect("/admin/login");
   return gate;
+}
+
+async function adminDb() {
+  return createClient();
 }
 
 export function projectSqlUrl() {
@@ -51,14 +78,18 @@ type CategoryRecord = {
 };
 
 export async function listCategories() {
-  const { supabase } = await adminUser();
-  const { data, error } = await supabase.from("categories").select("*").order("sort_order").order("name");
+  const supabase = await adminDb();
+  const { data, error } = await supabase
+    .from("categories")
+    .select("id, slug, name, blurb, image_key, image_url, image_path, active, sort_order")
+    .order("sort_order")
+    .order("name");
   if (error) throw new Error(error.message);
   return ((data ?? []) as CategoryRecord[]).map(mapCategory);
 }
 
 export async function getCategory(id: string) {
-  const { supabase } = await adminUser();
+  const supabase = await adminDb();
   const { data, error } = await supabase.from("categories").select("*").eq("id", id).maybeSingle();
   if (error) throw new Error(error.message);
   return data ? mapCategory(data as CategoryRecord) : null;
@@ -107,7 +138,7 @@ export type ProductListItem = {
 };
 
 export async function listProducts() {
-  const { supabase } = await adminUser();
+  const supabase = await adminDb();
   const { data, error } = await supabase
     .from("products")
     .select("id, slug, name, price, active, featured, image_key, sort_order, categories(name)")
@@ -132,7 +163,7 @@ export async function listProducts() {
 }
 
 export async function getProduct(id: string) {
-  const { supabase } = await adminUser();
+  const supabase = await adminDb();
   const { data, error } = await supabase
     .from("products")
     .select("id, slug, name, blurb, price, sizes, image_key, featured, active, sort_order, category_id, product_images(id, image_url, path, sort_order)")
@@ -207,7 +238,7 @@ const INQUIRY_LIST =
   "id, created_at, kind, status, product_name, customer_name, customer_phone, sale_amount";
 
 export async function listInquiries() {
-  const { supabase } = await adminUser();
+  const supabase = await adminDb();
   const { data, error } = await supabase
     .from("inquiries")
     .select(INQUIRY_LIST)
@@ -218,7 +249,7 @@ export async function listInquiries() {
 }
 
 export async function getInquiry(id: string) {
-  const { supabase } = await adminUser();
+  const supabase = await adminDb();
   const { data, error } = await supabase.from("inquiries").select("*").eq("id", id).maybeSingle();
   if (error) throw new Error(error.message);
   return data ? mapInquiry(data as InquiryRecord) : null;
@@ -234,7 +265,7 @@ export type VisitStats = {
 };
 
 export async function visitStats(): Promise<VisitStats> {
-  const { supabase } = await adminUser();
+  const supabase = await adminDb();
   const { data, error } = await supabase.rpc("admin_overview");
   if (!error && data && typeof data === "object") {
     const row = data as Record<string, number>;

@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
+import { adminLoginEmail } from "@/lib/admin-login";
 import { createClient } from "@/lib/supabase/client";
 
 export function SetupForm() {
@@ -16,7 +17,7 @@ export function SetupForm() {
     setError("");
     setMessage("");
     const data = new FormData(event.currentTarget);
-    const email = String(data.get("email") || "").trim();
+    const email = adminLoginEmail(String(data.get("login") || ""));
     const password = String(data.get("password") || "");
     if (password.length < 8) {
       setPending(false);
@@ -51,8 +52,8 @@ export function SetupForm() {
   return (
     <form className="admin-card" onSubmit={onSubmit}>
       <label className="field">
-        <span className="field-label">Email</span>
-        <input name="email" type="email" autoComplete="username" required />
+        <span className="field-label">Login id</span>
+        <input name="login" type="text" autoComplete="username" required />
       </label>
       <label className="field">
         <span className="field-label">Password</span>
