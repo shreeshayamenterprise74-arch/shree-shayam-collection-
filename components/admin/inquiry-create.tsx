@@ -30,7 +30,6 @@ export function InquiryCreate() {
         <select name="kind" defaultValue="general">
           <option value="general">General</option>
           <option value="product">Product</option>
-          <option value="cart">Cart</option>
         </select>
       </label>
       <label className="field">

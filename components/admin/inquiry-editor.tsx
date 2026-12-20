@@ -59,6 +59,14 @@ export function InquiryEditor({ inquiry }: { inquiry: Inquiry }) {
     <form className="admin-card" onSubmit={onSubmit}>
       <input type="hidden" name="id" value={inquiry.id} />
       <label className="field">
+        <span className="field-label">Order type</span>
+        <select name="kind" defaultValue={inquiry.kind}>
+          <option value="general">General</option>
+          <option value="product">Product</option>
+          {inquiry.kind === "cart" ? <option value="cart">Cart</option> : null}
+        </select>
+      </label>
+      <label className="field">
         <span className="field-label">Status</span>
         <select name="status" defaultValue={inquiry.status}>
           {STATUSES.map((status) => (
@@ -69,6 +77,26 @@ export function InquiryEditor({ inquiry }: { inquiry: Inquiry }) {
         </select>
       </label>
       <label className="field">
+        <span className="field-label">Product or about</span>
+        <input name="productName" maxLength={160} defaultValue={inquiry.productName ?? ""} />
+      </label>
+      <label className="field">
+        <span className="field-label">Category</span>
+        <input name="categoryName" maxLength={80} defaultValue={inquiry.categoryName ?? ""} />
+      </label>
+      <label className="field">
+        <span className="field-label">Size</span>
+        <input name="size" maxLength={40} defaultValue={inquiry.size ?? ""} />
+      </label>
+      <label className="field">
+        <span className="field-label">Colour / design</span>
+        <input name="colour" maxLength={80} defaultValue={inquiry.colour ?? ""} />
+      </label>
+      <label className="field">
+        <span className="field-label">Quantity</span>
+        <input name="qty" type="number" min="1" max="20" defaultValue={inquiry.qty ?? ""} />
+      </label>
+      <label className="field">
         <span className="field-label">
           Sale amount in rupees <em>(fill this in when the WhatsApp order is confirmed)</em>
         </span>
@@ -76,11 +104,19 @@ export function InquiryEditor({ inquiry }: { inquiry: Inquiry }) {
       </label>
       <label className="field">
         <span className="field-label">Customer name</span>
-        <input name="customerName" defaultValue={inquiry.customerName ?? ""} />
+        <input name="customerName" maxLength={80} defaultValue={inquiry.customerName ?? ""} />
       </label>
       <label className="field">
         <span className="field-label">Customer phone</span>
-        <input name="customerPhone" defaultValue={inquiry.customerPhone ?? ""} />
+        <input name="customerPhone" maxLength={30} defaultValue={inquiry.customerPhone ?? ""} />
+      </label>
+      <label className="field">
+        <span className="field-label">Customer note</span>
+        <textarea name="note" rows={3} maxLength={400} defaultValue={inquiry.note ?? ""} />
+      </label>
+      <label className="field">
+        <span className="field-label">Order details</span>
+        <textarea name="message" rows={6} maxLength={4000} required defaultValue={inquiry.message} />
       </label>
       <label className="field">
         <span className="field-label">Staff note</span>

@@ -1,14 +1,12 @@
 "use client";
 
 import { useState } from "react";
-import { useCart } from "@/components/cart-provider";
 import { priceLabel } from "@/lib/format";
 import { enquireText, waUrl } from "@/lib/site";
 import { recordInquiry } from "@/lib/track";
 import type { Product } from "@/lib/types";
 
 export function ProductDetail({ product }: { product: Product }) {
-  const { add } = useCart();
   const [size, setSize] = useState(product.sizes[0] || "To confirm");
   const [colour, setColour] = useState("");
   const [qty, setQty] = useState(1);
@@ -35,20 +33,6 @@ export function ProductDetail({ product }: { product: Product }) {
       qty: f.qty,
     });
     window.open(waUrl(text), "_blank", "noopener");
-  }
-
-  function addToCart() {
-    const f = fields();
-    add({
-      id: product.id,
-      name: product.name,
-      cat: product.cat,
-      img: product.img,
-      imageSrc: product.gallery[0] || product.imageUrl || "",
-      size: f.size,
-      colour: f.colour,
-      qty: f.qty,
-    });
   }
 
   return (
@@ -98,9 +82,6 @@ export function ProductDetail({ product }: { product: Product }) {
       <div className="pdp-actions">
         <button type="button" className="btn btn-solid" data-track="whatsapp" onClick={enquire}>
           Enquire on WhatsApp
-        </button>
-        <button type="button" className="btn btn-line" onClick={addToCart}>
-          Add to cart
         </button>
       </div>
     </>

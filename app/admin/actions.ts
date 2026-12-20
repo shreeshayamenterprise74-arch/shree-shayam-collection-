@@ -321,7 +321,13 @@ export async function updateInquiry(formData: FormData) {
   const { supabase } = auth;
   const id = String(formData.get("id") || "");
   const status = String(formData.get("status") || "new");
+  const kind = String(formData.get("kind") || "general");
+  if (!id) return { error: "Missing order." };
   if (!["new", "contacted", "sold", "lost"].includes(status)) return { error: "Choose a status." };
+  if (!["product", "cart", "general"].includes(kind)) return { error: "Choose an order type." };
+
+  const message = String(formData.get("message") || "").trim();
+  if (!message) return { error: "Enter the order details." };
 
   let saleAmount: number | null = null;
   try {
@@ -330,10 +336,26 @@ export async function updateInquiry(formData: FormData) {
     return { error: error instanceof Error ? error.message : "Enter a valid sale amount." };
   }
 
+  const qtyRaw = String(formData.get("qty") || "").trim();
+  let qty: number | null = null;
+  if (qtyRaw) {
+    const parsed = Number(qtyRaw);
+    if (!Number.isFinite(parsed) || parsed < 1 || parsed > 20) return { error: "Quantity must be between 1 and 20." };
+    qty = Math.round(parsed);
+  }
+
   const { error } = await supabase
     .from("inquiries")
     .update({
+      kind,
       status,
+      product_name: String(formData.get("productName") || "").trim() || null,
+      category_name: String(formData.get("categoryName") || "").trim() || null,
+      size: String(formData.get("size") || "").trim() || null,
+      colour: String(formData.get("colour") || "").trim() || null,
+      qty,
+      note: String(formData.get("note") || "").trim() || null,
+      message: message.slice(0, 4000),
       sale_amount: saleAmount,
       admin_note: String(formData.get("adminNote") || "").trim() || null,
       customer_name: String(formData.get("customerName") || "").trim() || null,
@@ -343,6 +365,7 @@ export async function updateInquiry(formData: FormData) {
     .eq("id", id);
   if (error) return { error: dbError(error.message) };
   revalidatePath("/admin/inquiries");
+  revalidatePath(`/admin/inquiries/${id}`);
   revalidatePath("/admin");
   return { ok: true };
 }

@@ -30,7 +30,7 @@ const WHY = [
   {
     n: "04",
     title: "Enquire and order on WhatsApp",
-    body: "Ask the price of a piece, or send a cart of items with your name and phone. We confirm stock and how to collect or pay before anything is reserved.",
+    body: "Ask the price of a piece on WhatsApp. We confirm stock and how to collect or pay before anything is reserved.",
   },
 ];
 

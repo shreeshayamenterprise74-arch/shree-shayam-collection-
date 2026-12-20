@@ -1,6 +1,5 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
-import { CartProvider } from "@/components/cart-provider";
 import { SiteShell } from "@/components/site-shell";
 import { SITE_URL } from "@/lib/site";
 import "./globals.css";
@@ -40,9 +39,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <link rel="preload" href="/fonts/outfit-400.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
       </head>
       <body>
-        <CartProvider>
-          <SiteShell>{children}</SiteShell>
-        </CartProvider>
+        <SiteShell>{children}</SiteShell>
       </body>
     </html>
   );

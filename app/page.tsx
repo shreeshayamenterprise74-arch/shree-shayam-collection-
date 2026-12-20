@@ -68,7 +68,7 @@ export default async function HomePage() {
           <p className="eyebrow">From the shop</p>
           <h2 id="featured-title">Pieces by category</h2>
           <p className="section-lead">
-            A short look at each collection. Every enquiry and cart order is sent on WhatsApp — there is no payment on this website.
+            A short look at each collection. Every enquiry is sent on WhatsApp — there is no payment on this website.
           </p>
         </div>
         <div className="home-cats">

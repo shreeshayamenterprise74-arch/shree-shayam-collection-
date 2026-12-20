@@ -1,4 +1,4 @@
-/** WhatsApp number for shop enquiries and cart orders. */
+/** WhatsApp number for shop enquiries. */
 export const WHATSAPP_NUMBER = "917056700925";
 
 export const SITE_URL = "https://shree-shayam-collection.vercel.app";
@@ -37,17 +37,6 @@ export const GREETING_TEXT =
 
 export const GREETING = waUrl(GREETING_TEXT);
 
-export type CartItem = {
-  id: string;
-  name: string;
-  cat: string;
-  img: string;
-  imageSrc?: string;
-  size: string;
-  colour: string;
-  qty: number;
-};
-
 export function enquireText(product: { name: string; cat: string }, size: string, qty: number, colour: string) {
   const lines = [
     "Hello, I would like to enquire about a piece at Shree Shayam Collection, Jind.",
@@ -60,27 +49,5 @@ export function enquireText(product: { name: string; cat: string }, size: string
   if (colour) lines.push(`Colour / design: ${colour}`);
   lines.push("");
   lines.push("Please share the price and availability.");
-  return lines.join("\n");
-}
-
-export function orderMessage(
-  items: CartItem[],
-  fields: { name: string; phone: string; address: string; city: string; note: string },
-) {
-  const lines: string[] = ["Hello, I would like to place an order at Shree Shayam Collection, Jind.", ""];
-  items.forEach((it, i) => {
-    let line = `${i + 1}. ${it.name}\n   Category: ${it.cat}\n   Size: ${it.size}`;
-    if (it.colour) line += `\n   Colour / design: ${it.colour}`;
-    line += `\n   Qty: ${it.qty}`;
-    lines.push(line);
-  });
-  lines.push("");
-  lines.push(`Name: ${fields.name}`);
-  lines.push(`Phone: ${fields.phone}`);
-  if (fields.address) lines.push(`Address: ${fields.address}`);
-  if (fields.city) lines.push(`City: ${fields.city}`);
-  if (fields.note) lines.push(`Note: ${fields.note}`);
-  lines.push("");
-  lines.push("Please confirm availability and the price. There is no payment on the website.");
   return lines.join("\n");
 }

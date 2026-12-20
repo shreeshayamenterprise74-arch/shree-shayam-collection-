@@ -24,10 +24,9 @@ export default async function InquiryPage({ params }: { params: Promise<{ id: st
           {inquiry.pagePath ? ` · from ${inquiry.pagePath}` : ""}
         </p>
       </header>
-      <article className="admin-card inquiry-message">
-        <h2>Message sent to WhatsApp</h2>
-        <pre>{inquiry.message}</pre>
-        {inquiry.items.length ? (
+      {inquiry.items.length ? (
+        <article className="admin-card inquiry-message">
+          <h2>Items</h2>
           <ul className="admin-plain">
             {inquiry.items.map((item, index) => (
               <li key={`${item.slug}-${index}`}>
@@ -37,9 +36,8 @@ export default async function InquiryPage({ params }: { params: Promise<{ id: st
               </li>
             ))}
           </ul>
-        ) : null}
-        {inquiry.note ? <p>Customer note: {inquiry.note}</p> : null}
-      </article>
+        </article>
+      ) : null}
       <InquiryEditor inquiry={inquiry} />
     </>
   );

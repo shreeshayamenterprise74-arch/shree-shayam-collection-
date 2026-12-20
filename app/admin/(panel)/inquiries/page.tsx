@@ -13,6 +13,7 @@ export default async function InquiriesPage() {
       <header className="admin-head admin-head-row">
         <div>
           <h1>Orders</h1>
+          <p>Add a WhatsApp order, update its details, or delete it.</p>
         </div>
         <Link className="btn btn-solid" href="/admin/inquiries/new">
           Add order
